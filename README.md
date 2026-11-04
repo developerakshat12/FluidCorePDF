@@ -6,7 +6,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%2011%20Native%20%7C%20Linux-brightgreen.svg)]()
 [![Offline First](https://img.shields.io/badge/Network-Air--Gapped%20%2F%20Zero%20Telemetry-success.svg)]()
 
-An **open-source, offline-first fluid document synthesis platform** designed for active reading, deep comprehension, and complex knowledge synthesis: a fluid, malleable PDF reader seamlessly fused with an infinite 2D thinking canvas. Built as a high-performance decoupled C++20 engine (`libfluidcore`) with a native GTK 3 / Cairo / Poppler desktop frontend.
+An **open-source, offline-first PDF viewer + Note taking app** designed for active reading, deep comprehension, and to connect complex topics: a fluid, malleable PDF reader seamlessly fused with an infinite 2D thinking canvas. Built as a high-performance decoupled C++20 engine (`libfluidcore`) with a native GTK 3 / Cairo / Poppler desktop frontend.
 
 ![FluidCore Main Application Window — Fluid Document Reader and Infinite 2D Workspace](Images/Main_App_Window.png)
 *FluidCore's unified workspace: high-performance document reader with continuous navigation (left) seamlessly connected to an infinite 2D spatial synthesis canvas (right).*
@@ -26,7 +26,7 @@ An **open-source, offline-first fluid document synthesis platform** designed for
 
 ## 🚀 Official Release (v1.1.8)
 
-FluidCore **v1.1.8** is now officially released! Available for both **Windows 11 (Native)** and **Linux (Ubuntu, Debian, Fedora, Arch)** with verified zero-network air-gapped compliance, SQLite WAL atomic persistence, and sustained 50-document scalability.
+FluidCore **v1.1.8** is now officially released! Available for both **Windows 11 (Native)** and **Linux (Ubuntu, Debian, Fedora, Arch)** with verified zero-network air-gapped compliance and SQLite WAL atomic persistence.
 
 ### What's New in v1.1.8:
 - **Crops Are No Longer Squashed**: Diagram crops dropped on the synthesis canvas were stretched horizontally by up to ~17% at high zoom. Tile dimensions were clamped per axis and then scaled per axis, so any mismatch between the tile's aspect and the crop's true aspect was baked permanently into the cached surface. Tiles are now sized from a single uniform scale computed against the authoritative PDF crop box, with every ceiling applied as a uniform reduction of that one scale.
@@ -65,7 +65,7 @@ Pinch or `Ctrl+Shift+Scroll` to dynamically collapse non-adjacent pages, bringin
 ---
 
 ### 2. Direct PDF Vector Inking & Highlighting
-Annotate directly on the PDF document with a high-precision vector inking engine adapted from Xournal++. Features pressure-sensitive pen strokes, translucent highlighting overlays, centripetal Catmull-Rom curve stabilization ($\le 8.05\text{ ms}$ latency), and a two-phase whole-stroke eraser with live hover targeting.
+Annotate directly on the PDF document with a high-precision vector inking engine adapted from Xournal++. Features pressure-sensitive pen strokes, translucent highlighting overlays, centripetal Catmull-Rom curve stabilization ($O(1)$ constant-time per point, strictly 1-sample lookahead delay), and a two-phase whole-stroke eraser with live hover targeting.
 
 ![Direct Vector Inking and Highlighting on PDF Documents](Images/Annotation_on_pdf_using_xournalapp.png)
 *Live vector inking and text highlighting directly overlaid on PDF document pages with lossless coordinate mapping.*
@@ -97,7 +97,7 @@ Draw connecting lines between excerpt cards using the connector tool (`Alt+6` / 
 ---
 
 ### 6. Fast Search, Synthesis Export & 100% Local Privacy
-- **Workspace Search**: Instant in-memory search across document text, canvas excerpt snippets, and hashtags (`#tag`, `tag:xyz`) with $250\text{ ms}$ camera glide navigation and glowing halos.
+- **Workspace Search**: Instant in-memory search across document text, canvas excerpt snippets
 - **Synthesis Export**: Flatten annotated vector PDFs with burnt ink or export clean Markdown outlines complete with embedded Mermaid flowcharts (```mermaid).
 - **100% Offline & Private**: All data is stored in portable `.ltproj` bundles (SQLite WAL format) with atomic temp-swap commits. Zero telemetry, zero network calls, completely air-gapped.
 
@@ -134,10 +134,13 @@ FluidCore provides full keyboard and mouse equivalents for all touch gestures:
 | `Ctrl + M` | Toggle persistent minimap radar overlay on/off |
 | `Ctrl + V` | **Paste image from clipboard** directly into canvas as an aspect-ratio-locked excerpt card |
 | **Drag & Drop** | Drop raster image files (PNG, JPG, WEBP, BMP, etc.) directly onto canvas to embed |
-| `Ctrl + +` / `Ctrl + =` / Keypad `+` | Zoom in (up to 1000%) |
-| `Ctrl + -` / Keypad `-` | Zoom out (down to 5%) |
-| `Ctrl + 0` | Reset camera zoom to 100% |
+| `Ctrl + +` / `Ctrl + =` / Keypad `+` | Zoom in (canvas capped at 200%) |
+| `Ctrl + -` / Keypad `-` | Zoom out (canvas down to 10%) |
+| `Ctrl + 0` | Reset canvas camera zoom to 100% |
 | `Delete` / `Backspace` | Delete selected card, stack, or relational ink connector |
+
+> [!NOTE]
+> **Canvas Zoom Limits**: The infinite 2D thinking canvas enforces a strict **200% maximum zoom ceiling** and allows zooming out to **10%**
 
 ### Project & Persistence
 | Shortcut | Action |
@@ -150,22 +153,6 @@ FluidCore provides full keyboard and mouse equivalents for all touch gestures:
 | `Ctrl + C` | Copy selected text (preserves reading order & page metadata) |
 | `Ctrl + Z` | Undo last action |
 | `Ctrl + Shift + Z` / `Ctrl + Y` | Redo undone action |
-
----
-
-## 📊 Standing Performance Budgets (Release Gates)
-
-All performance budgets in [planning/ROADMAP.md §5](planning/ROADMAP.md) are strictly validated and continuously verified:
-
-| Metric | Budget | Measured | Result |
-| :--- | :--- | :--- | :--- |
-| **Inking latency** (pen down → pixel) | $\le 20\text{ ms}$ | **$8.05\text{ ms}$** (125 Hz pipeline) | **PASS** |
-| **Squeeze interaction** | $\ge 30\text{ FPS}$ sustained | **$60.0\text{ FPS}$** (slice-clipped CPU) | **PASS** |
-| **Spatial query** ($100,000$ items) | $O(\log N), \le 1.0\text{ ms}$ p99 | **$0.05\text{ ms}$** (R*-tree index) | **PASS** |
-| **Cold start project load** ($50$ PDFs, $5,000$ pages) | $\le 8.0\text{ s}$ | **$0.01\text{ s}$** (fresh process) | **PASS** |
-| **RAM working set** ($50$-doc project, $5,000$ pages) | $\le 1.2\text{ GB}$ | **$0.061\text{ GB}$** ($62.1\text{ MB}$) | **PASS** |
-
-See [SCALABILITY_REPORT.md](SCALABILITY_REPORT.md) and [ops/benchmarks/bench-scalability.md](ops/benchmarks/bench-scalability.md) for full diagnostic breakdowns.
 
 ---
 
@@ -226,15 +213,6 @@ Start at **[CLAUDE.md](CLAUDE.md)** — it routes every task to the correct work
 | `skills/` | Specialized engineering skills wired via the routing table | [skills/README.md](skills/README.md) |
 
 Machine-readable state: [project.yaml](project.yaml) · [planning/roadmap.yaml](planning/roadmap.yaml) · [planning/backlog.yaml](planning/backlog.yaml)
-
----
-
-## 🔒 Security & Privacy Guarantee
-
-FluidCore operates strictly on local files:
-- **Zero Network Calls**: No telemetry, no analytics, no cloud calls, and no auto-updaters at runtime.
-- **Air-Gapped Compliance**: The application binary has zero networking code linked into `libfluidcore`. Enforced via CI syscall auditing.
-- **Relocatable Bundles**: Projects are self-contained `.ltproj` directory bundles containing SQLite WAL databases and document assets. Move, archive, or backup your projects anywhere with standard filesystem tools.
 
 ---
 
